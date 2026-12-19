@@ -8,7 +8,8 @@ services:
     image: mongo:8.0
     restart: unless-stopped
     # A single-node replica set: ShipCheck uses transactions, which need one. Only the other containers can reach it.
-    command: ["--replSet", "rs0", "--bind_ip_all", "--quiet"]
+    # The cache is capped so MongoDB leaves memory for Chromium on a small (2 GB) server; raise MONGO_CACHE_GB on bigger ones.
+    command: ["--replSet", "rs0", "--bind_ip_all", "--quiet", "--wiredTigerCacheSizeGB", "${MONGO_CACHE_GB:-0.25}"]
     volumes:
       - mongo-data:/data/db
     healthcheck:
