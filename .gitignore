@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.data/
+.env
+*.log
+test-results/
+playwright-report/
+
+# Claude tooling copied in from other projects (third-party skills and agents, ~46 MB)
+.claude/skills/
+.claude/agents/
+.claude/settings.local.json
+.impeccable/hook.cache.json
+
+*.tsbuildinfo
+coverage/
+.DS_Store
+Thumbs.db
+
+# Local tooling and working files: kept on the laptop, not part of the app
+.claude/
+.impeccable/
+CLAUDE.md
+.mcp.json
+design-system/
+*.pdf

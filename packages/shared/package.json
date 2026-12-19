@@ -1,0 +1,26 @@
+{
+  "name": "@shipcheck/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./auth": { "types": "./dist/auth.d.ts", "import": "./dist/auth.js" },
+    "./onboarding": { "types": "./dist/onboarding.d.ts", "import": "./dist/onboarding.js" },
+    "./catalog": { "types": "./dist/catalog.d.ts", "import": "./dist/catalog.js" },
+    "./scoring": { "types": "./dist/scoring.d.ts", "import": "./dist/scoring.js" },
+    "./scan": { "types": "./dist/scan.d.ts", "import": "./dist/scan.js" },
+    "./url": { "types": "./dist/url.d.ts", "import": "./dist/url.js" }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": { "zod": "4.6.7" },
+  "devDependencies": { "vitest": "5.1.0" },
+  "sideEffects": false
+}

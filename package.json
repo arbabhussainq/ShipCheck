@@ -1,0 +1,36 @@
+{
+  "name": "shipcheck",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run build -w @shipcheck/shared && concurrently -k -n db,shared,api,web -c yellow,gray,green,cyan \"npm:dev:db\" \"npm:dev:shared\" \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:db": "node scripts/mongo-local.mjs",
+    "dev:shared": "npm run dev -w @shipcheck/shared",
+    "dev:api": "npm run dev -w @shipcheck/api",
+    "dev:web": "npm run dev -w @shipcheck/web",
+    "build": "npm run build -w @shipcheck/shared && npm run build -w @shipcheck/api && npm run build -w @shipcheck/web",
+    "typecheck": "npm run build -w @shipcheck/shared && npm run typecheck --workspaces --if-present",
+    "test": "npm run build -w @shipcheck/shared && npm run test --workspaces --if-present",
+    "share": "node scripts/share.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "concurrently": "10.0.7",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "disablePostinstall": "1",
+      "systemBinary": "C:/Program Files/MongoDB/Server/8.0/bin/mongod.exe"
+    }
+  }
+}
