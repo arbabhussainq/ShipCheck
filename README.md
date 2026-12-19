@@ -38,6 +38,10 @@ Builds the site and puts it on **https://shipcheck.skinetic.tech** through ShipC
 - It also answers on http://localhost:5190 for use on the laptop itself.
 - Pages are sent with `Cache-Control: no-transform` so Cloudflare does not inject its Web Analytics script (on for the skinetic.tech zone).
 
+## Deploy
+
+One server with Docker Compose: MongoDB, the app, a Cloudflare tunnel and nightly backups. Step by step in [docs/deploy.md](docs/deploy.md).
+
 ## Test
 
 ```

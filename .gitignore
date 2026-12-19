@@ -24,3 +24,9 @@ CLAUDE.md
 .mcp.json
 design-system/
 *.pdf
+
+# Server-only deployment files
+deploy/cloudflared/*.json
+deploy/cloudflared/config.yml
+deploy/backups/*
+!deploy/backups/.gitkeep

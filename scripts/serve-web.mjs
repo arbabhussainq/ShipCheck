@@ -131,4 +131,5 @@ createServer((req, res) => {
   headers['Content-Length'] = body.length;
   res.writeHead(200, headers);
   res.end(req.method === 'HEAD' ? undefined : body);
-}).listen(PORT, '127.0.0.1', () => console.log(`web: serving the built site on http://localhost:${PORT}`));
+// WEB_HOST=0.0.0.0 inside Docker, so the tunnel container can reach it; localhost-only everywhere else.
+}).listen(PORT, process.env.WEB_HOST ?? '127.0.0.1', () => console.log(`web: serving the built site on port ${PORT}`));

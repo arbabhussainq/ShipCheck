@@ -1,0 +1,9 @@
+# Copy to config.yml on the server, next to the tunnel's credentials file (<TUNNEL-ID>.json).
+# Both files stay on the server: deploy/cloudflared/*.json and config.yml are git-ignored.
+tunnel: <TUNNEL-ID>
+credentials-file: /etc/cloudflared/<TUNNEL-ID>.json
+protocol: http2
+ingress:
+  - hostname: shipcheck.skinetic.tech
+    service: http://app:8080
+  - service: http_status:404

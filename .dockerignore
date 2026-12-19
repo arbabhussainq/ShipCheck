@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+.data
+.env
+.env.*
+!.env.example
+.git
+.claude
+.impeccable
+.mcp.json
+CLAUDE.md
+design-system
+deploy/backups
+deploy/cloudflared/*.json
+*.pdf
+*.log

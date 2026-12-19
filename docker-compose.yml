@@ -1,0 +1,77 @@
+# ShipCheck in production on one server. See docs/deploy.md.
+#   docker compose up -d --build     start or update
+#   docker compose logs -f app       follow the app's log
+# Nothing is published to the internet directly: Cloudflare reaches the app through the tunnel container.
+
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    # A single-node replica set: ShipCheck uses transactions, which need one. Only the other containers can reach it.
+    command: ["--replSet", "rs0", "--bind_ip_all", "--quiet"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Also initiates the replica set the first time it runs.
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"]
+      interval: 10s
+      timeout: 10s
+      start_period: 20s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      # These win over .env, so a .env copied from a laptop can't point production at the wrong place.
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/?replicaSet=rs0
+      DATA_DIR: /data
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      APP_URL: https://${PUBLIC_HOST:-shipcheck.skinetic.tech}
+      CORS_ORIGINS: https://${PUBLIC_HOST:-shipcheck.skinetic.tech}
+    volumes:
+      - app-data:/data
+    # Chromium uses /dev/shm; Docker's default 64 MB makes it crash on big pages.
+    shm_size: "1gb"
+    init: true
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    restart: unless-stopped
+    depends_on:
+      - app
+    command: ["tunnel", "--no-autoupdate", "--config", "/etc/cloudflared/config.yml", "run"]
+    volumes:
+      - ./deploy/cloudflared:/etc/cloudflared:ro
+
+  backup:
+    image: mongo:8.0
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    # Once a day: a compressed dump of the database into ./deploy/backups, keeping the last 7.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          f=/backups/shipcheck-$$(date -u +%Y-%m-%d_%H%M).archive.gz
+          if mongodump --uri='mongodb://mongo:27017/?replicaSet=rs0' --db=shipcheck --archive="$$f" --gzip --quiet; then
+            echo "backup saved: $$f"
+          else
+            echo "backup FAILED"; rm -f "$$f"
+          fi
+          ls -1t /backups/shipcheck-*.archive.gz 2>/dev/null | tail -n +8 | xargs -r rm -f
+          sleep 86400
+        done
+    volumes:
+      - ./deploy/backups:/backups
+
+volumes:
+  mongo-data:
+  app-data:
