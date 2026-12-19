@@ -11,17 +11,10 @@ One Linux server runs everything with Docker Compose (`docker-compose.yml`):
 
 The steps below use **AWS EC2 on the AWS free plan**. Any Ubuntu server with Docker works the same way from step 2.
 
-## Which server size
+## Server size
 
-On the AWS free plan, EC2 only offers its free-tier-eligible sizes. Two of them suit ShipCheck:
-
-| Size | Memory | Approx. cost in Mumbai | Use it for |
-| --- | --- | --- | --- |
-| **t3.small** | 2 GB | ~$0.75/day with disk | Day to day. One scan at a time. |
-| **c7i-flex.large** | 4 GB | ~$2.25/day with disk | Evaluation days. Two scans at a time, faster. |
-
-Start on **t3.small**. A few days before the evaluation, switch to c7i-flex.large (see "Change the server size" below), and switch back afterwards.
-Costs come out of the free-plan credit. The free plan ends on its end date even if credit is left, and the server stops with it.
+**c7i-flex.large** (2 vCPU, 4 GB): one of the sizes the AWS free plan allows, enough for two scans at a time.
+It costs about $2.25 a day in Mumbai with its disk, paid from the free-plan credit. The free plan ends on its end date even if credit is left, and the server stops with it.
 
 ## 1. Create the server (AWS console)
 
@@ -30,7 +23,7 @@ Costs come out of the free-plan credit. The free plan ends on its end date even 
 3. **EC2 → Launch instance**:
    - Name: `shipcheck`
    - Image: **Ubuntu Server 24.04 LTS** (64-bit x86)
-   - Instance type: **t3.small**
+   - Instance type: **c7i-flex.large**
    - Key pair: **Create new key pair**, name `shipcheck`, type ED25519, format `.pem`. Save the downloaded file as `C:\Users\<you>\.ssh\shipcheck.pem`.
    - Network settings: allow **SSH traffic from My IP** only. Leave HTTP and HTTPS unticked: the site comes in through the Cloudflare tunnel.
    - Storage: **30 GiB gp3**
@@ -75,12 +68,12 @@ scp -i $HOME\.ssh\shipcheck.pem .env ubuntu@<SERVER-IP>:/opt/shipcheck/.env
 scp -i $HOME\.ssh\shipcheck.pem $HOME\.cloudflared\9ccf62f2-709b-46d2-9154-69a3eaadf341.json ubuntu@<SERVER-IP>:/opt/shipcheck/deploy/cloudflared/
 ```
 
-On the server, create the tunnel config from the template and set the scan limit for a 2 GB server:
+On the server, create the tunnel config from the template:
 
 ```bash
 cd /opt/shipcheck
 sed 's/<TUNNEL-ID>/9ccf62f2-709b-46d2-9154-69a3eaadf341/g' deploy/cloudflared/config.example.yml > deploy/cloudflared/config.yml
-sed -i 's/^SCAN_GLOBAL_CONCURRENCY=.*/SCAN_GLOBAL_CONCURRENCY=1/' .env
+printf '\nMONGO_CACHE_GB=0.5\n' >> .env
 ```
 
 The laptop's `.env` works as it is: `docker-compose.yml` overrides the settings that differ on the server
@@ -88,7 +81,7 @@ The laptop's `.env` works as it is: `docker-compose.yml` overrides the settings 
 
 ## 4. Start it
 
-**Stop `npm run share` on the laptop first.** It uses the same tunnel, and Cloudflare would split visitors between the two.
+**Stop `npm run share` on the laptop for good.** The laptop was the temporary host; from now on the server is. Both use the same tunnel, so if both run, Cloudflare splits visitors between them.
 
 ```bash
 cd /opt/shipcheck
@@ -98,13 +91,6 @@ docker compose logs -f app        # Ctrl+C to stop watching
 ```
 
 Open https://shipcheck.skinetic.tech, sign up and run a scan.
-
-## Change the server size
-
-1. EC2 → Instances → `shipcheck` → **Instance state → Stop**, and wait for "Stopped".
-2. **Actions → Instance settings → Change instance type** → `c7i-flex.large` (or back to `t3.small`).
-3. **Instance state → Start**. ShipCheck starts by itself; the site is back in about a minute.
-4. On c7i-flex.large you can allow two scans at once: on the server, set `SCAN_GLOBAL_CONCURRENCY=2` and `MONGO_CACHE_GB=0.5` in `.env`, then `docker compose up -d`.
 
 ## Everyday tasks
 
