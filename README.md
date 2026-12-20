@@ -40,7 +40,7 @@ Builds the site and puts it on **https://shipcheck.skinetic.tech** through ShipC
 
 ## Deploy
 
-One server (AWS EC2) with Docker Compose: MongoDB, the app, a Cloudflare tunnel and nightly backups. Step by step in [docs/deploy.md](docs/deploy.md).
+One server (AWS EC2) with Docker Compose: MongoDB, the app, a Cloudflare tunnel and nightly backups.
 
 ## Test
 
